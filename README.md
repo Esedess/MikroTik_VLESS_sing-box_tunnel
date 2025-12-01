@@ -1,6 +1,6 @@
 # VLESS sing-box tunnel on MikroTik (RouterOS 7)
 
-Эта инструкция описывает быстрый и рабочий способ поднять **VLESS sing-box** в контейнере RouterOS, создать отдельный маршрут, и направлять трафик выбранных доменов через туннель.
+Эта инструкция описывает способ поднять **VLESS sing-box** в контейнере RouterOS, создать отдельный маршрут, и направлять трафик выбранных доменов через туннель.
 
 Контейнер используется:  
 https://hub.docker.com/r/wiktorbgu/vless-sing-box-tunnel-mikrotik
@@ -51,7 +51,7 @@ add list=vless-envs key=SHORT_ID value=<короткий_id>
 ## 4. Добавляем контейнер
 
 ```rsc
-/container/add     remote-image=wiktorbgu/vless-sing-box-tunnel-mikrotik     interface=vless-veth     root-dir=docker/vless     envlist=vless-envs     dns=1.1.1.1,8.8.8.8
+/container/add remote-image=wiktorbgu/vless-sing-box-tunnel-mikrotik interface=vless-veth root-dir=docker/vless envlist=vless-envs dns=1.1.1.1,8.8.8.8
 ```
 
 Старт:
@@ -72,7 +72,7 @@ add list=vless-envs key=SHORT_ID value=<короткий_id>
 ## 5. NAT для контейнера
 
 ```rsc
-/ip/firewall/nat/add     chain=srcnat     action=masquerade     out-interface-list=WAN     src-address=192.168.254.0/30     comment="masq vless container"
+/ip/firewall/nat/add chain=srcnat action=masquerade out-interface-list=WAN src-address=192.168.254.0/30 comment="masq vless container"
 ```
 
 ---
@@ -146,7 +146,7 @@ add list=vless-domains address=cdninstagram.com comment="VLESS"
 ## 9. Mangle - policy‑based routing
 
 ```rsc
-/ip/firewall/mangle/add     chain=prerouting     src-address=192.168.0.0/24     dst-address-list=vless-ips     action=mark-routing     new-routing-mark=vless     passthrough=yes     comment="To VLESS for selected sites"
+/ip/firewall/mangle/add chain=prerouting src-address=192.168.0.0/24 dst-address-list=vless-ips action=mark-routing new-routing-mark=vless passthrough=yes comment="To VLESS for selected sites"
 ```
 
 ---
@@ -185,4 +185,3 @@ add list=vless-domains address=cdninstagram.com comment="VLESS"
 
 ## Готово  
 RouterOS теперь направляет трафик выбранных доменов в VLESS-туннель через sing-box контейнер.  
-Если нужен вариант под Proxmox VM вместо контейнера — структура остаётся той же, меняется только шлюз.
